@@ -1,0 +1,127 @@
+name: VisionLab Android CI/CD (Android CLI)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Publish GitHub Release (requires tag or manual release)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  ci-build-and-test:
+    name: Build, Test & Analyze (Android CLI)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install Android CLI (latest)
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Android CLI & Configure SDK
+        run: |
+          android --no-metrics --version
+          android --no-metrics update || true
+          android --no-metrics sdk install platforms/android-37 build-tools/37.0.0 platform-tools || \
+            android --no-metrics sdk install platforms/android-36 build-tools/36.0.0 platform-tools
+
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 'wrapper'
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run Unit & Robolectric Tests via Android CLI
+        run: android --no-metrics build :app:testDebugUnitTest -- --no-daemon
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+
+      - name: Build Debug APK via Android CLI
+        run: android --no-metrics build :app@debug -- --no-daemon
+
+      - name: Analyze Debug APK via Android CLI
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/debug/app-debug.apk release/VisionLab-debug.apk
+          cp app/build/outputs/apk/debug/output-metadata.json release/output-metadata.json
+          android --no-metrics analyze release/VisionLab-debug.apk > release/apk-analysis.txt || true
+          cat release/apk-analysis.txt || true
+
+      - name: Check Release Signing Secrets
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.STORE_PASSWORD }}
+          KEY_PW: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PW" ] && [ -n "$KEY_PW" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "$KEYSTORE_B64" | base64 -d > my-upload-key.jks
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "No release signing secrets found; skipping signed release build."
+          fi
+
+      - name: Build Signed Release APK & AAB via Android CLI
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          android --no-metrics build :app@release -- --no-daemon
+          android --no-metrics build :app:bundleRelease -- --no-daemon
+          cp app/build/outputs/apk/release/*.apk release/
+          cp app/build/outputs/bundle/release/*.aab release/
+
+      - name: Generate SHA-256 Checksums
+        run: |
+          cd release
+          sha256sum *.apk *.aab 2>/dev/null > SHA256SUMS.txt || sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload Release Folder Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: visionlab-release-artifacts
+          path: release/
+
+      - name: Publish GitHub Release (CD)
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release)
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: |
+            release/*.apk
+            release/*.aab
+            release/SHA256SUMS.txt
+            release/output-metadata.json
+            release/apk-analysis.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

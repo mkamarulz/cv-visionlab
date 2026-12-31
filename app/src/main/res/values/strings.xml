@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">VisionLab</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_camera">Camera</string>
+    <string name="nav_lab">Lab</string>
+    <string name="nav_ai">Gemini</string>
+    <string name="nav_history">History</string>
+    <string name="camera_permission_title">Camera Access Required</string>
+    <string name="camera_permission_desc">VisionLab uses your camera for real-time frame analysis, filtering, capture, and tracking. Images stay on-device unless you explicitly send them to Gemini.</string>
+    <string name="grant_permission">Grant Camera Access</string>
+    <string name="pick_photo">Pick Photo</string>
+    <string name="sample_desk">Sample Desk</string>
+    <string name="test_pattern">Test Pattern</string>
+    <string name="save_to_history">Save Result</string>
+    <string name="delete_all">Clear All</string>
+    <string name="no_history_title">No Analyses Yet</string>
+    <string name="no_history_desc">Run any filter, detector, OCR scan, or Gemini query and save the result to build your local lab history and analytics.</string>
+    <string name="biometric_consent_title">Consent-Based Face Enrollment</string>
+    <string name="biometric_consent_desc">Face geometry templates are encrypted with Android Keystore AES-256-GCM and stored strictly inside this app. VisionLab never performs recognition without your explicit consent. You can delete all templates at any time.</string>
+    <string name="copy_text">Copy Text</string>
+    <string name="export_text">Export</string>
+    <string name="copied_snackbar">Extracted text copied to clipboard</string>
+    <string name="saved_snackbar">Analysis saved to local Room database</string>
+</resources>

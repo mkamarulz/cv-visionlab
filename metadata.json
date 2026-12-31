@@ -1,0 +1,6 @@
+{
+  "name": "VisionLab",
+  "description": "Universal computer vision lab featuring CameraX live preview, image processing, classification, detection, OCR, pose, tracking, Room history, and Gemini AI analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
