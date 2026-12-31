@@ -1,34 +1,35 @@
-# VisionLab Release Artifacts
+# VisionLab Google Colab LabWorks
 
-This directory stores packaged Android builds, metadata, and integrity checksums for **VisionLab**.
+This package contains 12 Jupyter notebooks for practical computer vision learning and Android model deployment.
 
-## Contents
+## How to use
+1. Download and extract the ZIP.
+2. Upload a notebook to Google Drive or open it in Google Colab.
+3. Select Runtime > Change runtime type if GPU is needed.
+4. Run cells from top to bottom.
+5. Upload your own permitted images, videos or datasets when prompted.
+6. Save a copy of the completed notebook with outputs.
 
-- `VisionLab-debug.apk` — Universal debug build (includes on-device ML Kit native libraries across ABIs).
-- `output-metadata.json` — AGP build output metadata (version code, version name, variant, APK filename).
-- `SHA256SUMS.txt` — SHA-256 verification checksums for each artifact.
+## Lab list
+1. Lab 01 Image Acquisition and Basic Processing
+2. Lab 02 Image Enhancement and Filtering
+3. Lab 03 Edge and Contour Detection
+4. Lab 04 Image Classification with CNN and MobileNetV3
+5. Lab 05 Object Detection with YOLO
+6. Lab 06 Face Detection and Facial Landmarks
+7. Lab 07 Face Recognition and Verification Concepts
+8. Lab 08 OCR and Text Recognition
+9. Lab 09 Human Pose and Gesture Recognition
+10. Lab 10 Object Tracking and Counting
+11. Lab 11 Custom Dataset and YOLO Model Training
+12. Lab 12 Integrated VisionLab Android Deployment
 
-## Verifying Checksums
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-## GitHub Push Note (Git LFS & Releases)
-
-The universal debug APK is ~230 MB because Google ML Kit bundles native inference libraries for multiple CPU architectures.
-
-- **GitHub's standard push limit is 100 MB per file.** `.gitattributes` configures **Git LFS** for `release/*.apk` and `release/*.aab` so large binaries can be tracked safely:
-  ```bash
-  git lfs install
-  git lfs track "release/*.apk" "release/*.aab"
-  ```
-- **GitHub Releases** supports binary assets up to **2 GB** per file. Pushing a version tag (e.g., `git tag v1.0.0 && git push origin v1.0.0`) triggers `.github/workflows/android-ci.yml` to build, test, analyze with **Android CLI**, upload `release/` artifacts, and publish a GitHub Release automatically.
-
-## Signed Production Releases
-
-To produce signed release APK/AAB files in CI, add the following repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
-
-- `KEYSTORE_BASE64` — Base64-encoded upload keystore (`.jks`)
-- `STORE_PASSWORD` — Keystore password
-- `KEY_PASSWORD` — Upload key password
+## Important notes
+- Some notebooks download pretrained models or Python packages on first run.
+- Colab runtimes are temporary. Save datasets and outputs to Google Drive when needed.
+- Face labs require consent and must not be used for unauthorised identification.
+- Lab 7 uses synthetic embedding vectors for mathematics only; it is not a real face recognition system.
+- Lab 11 requires a correctly labelled YOLO-format dataset with a valid data.yaml.
+- Lab 12 requires a compatible exported .tflite/LiteRT model.
+- Verify model licenses before redistribution or commercial use.
+- Package versions and model APIs can change; update dependencies if Colab reports compatibility issues.
